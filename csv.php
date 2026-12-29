@@ -96,6 +96,7 @@ function mksr_import(array $p): never {
             $d['updated_at'] = current_time('mysql');
             $ok = $old ? $wpdb->update($t, $d, ['id'=>$old['id']]) : mksr_insert($d);
             if ($ok === false) { $errors[] = "Line $line: could not be saved"; continue; }
+            if ($old) mksr_log_student_changes($old, $d);
         }
         $count[$old ? 'updated' : 'added']++;
     }

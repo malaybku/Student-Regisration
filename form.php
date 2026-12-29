@@ -47,8 +47,9 @@ function mksr_view_form(string $url): void {
     echo '<section><h2>' . ($s ? 'Edit ' . esc_html($s['reg_id']) : 'New registration') . '</h2><form id="reg" method="post" enctype="multipart/form-data" class="g" action="' . esc_url($url) . '">';
     wp_nonce_field('mksr');
     echo '<input type="hidden" name="do" value="save"><input type="hidden" name="id" value="' . (int) ($s['id'] ?? 0) . '">';
+    $defaults = ['year'=>current_time('Y'), 'admission_date'=>current_time('Y-m-d'), 'district'=>'Bankura'];
     foreach (MKSR_FIELDS as $k => [$label, $type, $req]) {
-        $v = $s[$k] ?? ($k === 'year' ? current_time('Y') : ($k === 'admission_date' ? current_time('Y-m-d') : ''));
+        $v = $s[$k] ?? ($defaults[$k] ?? '');
         $r = $req ? ' required' : '';
         echo '<label' . ($type === 'textarea' ? ' class="wide"' : '') . '>' . esc_html($label) . ($req ? ' *' : '');
         if (is_array($type)) {
@@ -61,17 +62,23 @@ function mksr_view_form(string $url): void {
     }
     $masked = mksr_mask($s['aadhaar'] ?? '');
     echo '<label>Aadhaar number (optional)' . ($masked ? ': saved ' . esc_html($masked) : '') . '<input type="text" name="aadhaar" inputmode="numeric" autocomplete="off" pattern="[0-9 ]{12,14}" maxlength="14" placeholder="' . ($masked ? 'Leave blank to keep' : '12 digits') . '"></label>';
+    $tcDate = $s['tc_date'] ?? '';
+    echo '<div class="wide mksr-tc"><label class="mksr-tc-check"><input type="checkbox" name="tc" value="1"' . checked($tcDate !== '', true, false) . '> TC issued</label>';
+    echo '<div class="mksr-tc-date"' . ($tcDate === '' ? ' hidden' : '') . '><label for="mksr-tc-date">TC date<input id="mksr-tc-date" type="date" name="f_tc_date" value="' . esc_attr($tcDate) . '"></label></div></div>';
     echo '<h3 class="wide">Documents (JPG, PNG or PDF, up to 2 MB each)</h3>';
     foreach (MKSR_DOCS as $k => $l) {
-        echo '<label>' . esc_html($l) . '<input type="file" class="doc" data-type="' . $k . '" name="doc_' . $k . '" accept="' . ($k === 'photo' ? '.jpg,.jpeg,.png' : '.jpg,.jpeg,.png,.pdf') . '"><small role="status"></small>';
-        if (isset($have[$k])) echo mksr_preview($have[$k], $url);
-        echo '</label>';
+        if (isset($have[$k])) {
+            echo '<div class="mksr-document-saved"><span class="d-block fw-medium mb-2">' . esc_html($l) . '</span>' . mksr_preview($have[$k], $url) . '<button type="submit" class="btn btn-outline-danger btn-sm" name="remove_doc" value="' . esc_attr($k) . '" formnovalidate onclick="return confirm(&quot;Remove this file?&quot;)">Remove</button></div>';
+        } else {
+            echo '<div class="mksr-file-field"><label>' . esc_html($l) . '<input type="file" class="doc" data-type="' . $k . '" name="doc_' . $k . '" accept="' . ($k === 'photo' ? '.jpg,.jpeg,.png' : '.jpg,.jpeg,.png,.pdf') . '"><small role="status"></small></label><button type="button" class="btn btn-outline-danger btn-sm mksr-remove-file" disabled>Remove</button></div>';
+        }
     }
+    if ($s) mksr_student_update_log($edit);
     echo '<div class="wide"><button>' . ($s ? 'Save changes' : 'Submit registration') . '</button></div></form></section>';
     ?><script>
-document.addEventListener('DOMContentLoaded',()=>{const f=document.getElementById('reg'),max=<?php echo (int) wp_max_upload_size(); ?>,save=f.querySelector('button'),state={};
+document.addEventListener('DOMContentLoaded',()=>{const f=document.getElementById('reg'),max=<?php echo (int) wp_max_upload_size(); ?>,today=<?php echo wp_json_encode(current_time('Y-m-d')); ?>,save=f.querySelector('button[type=submit]:not([name=remove_doc])'),state={};
 const sync=()=>{save.disabled=Object.values(state).some(Boolean)};
-f.querySelectorAll('.doc').forEach(i=>i.addEventListener('change',async()=>{const m=i.parentNode.querySelector('small'),k=i.dataset.type,file=i.files[0];
+f.querySelectorAll('.doc').forEach(i=>i.addEventListener('change',async()=>{const m=i.parentNode.querySelector('small'),k=i.dataset.type,file=i.files[0],remove=i.closest('.mksr-file-field')?.querySelector('.mksr-remove-file');if(remove)remove.disabled=!file;
 const show=(t,c,busy)=>{m.textContent=t;m.className='d-block text-'+c;if(busy)m.insertAdjacentHTML('afterbegin','<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>')};i.setCustomValidity('');state[k]=false;
 if(!file){show('','muted');return sync()}
 state[k]=true;sync();show('Checking…','secondary',true);let error='';
@@ -79,6 +86,15 @@ if(file.size>2097152)error='File must be 2 MB or less.';else try{const d=new For
 const r=await(await fetch(<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>,{method:'POST',body:d,credentials:'same-origin'})).json();if(!r.success)error=r.data}catch(e){error='Could not check the file. Choose it again.'}
 if(i.files[0]!==file)return;
 show(error||'✓ File accepted',error?'danger':'success');i.setCustomValidity(error);state[k]=!!error;sync()}));
+f.querySelectorAll('.mksr-remove-file').forEach(b=>b.addEventListener('click',()=>{
+const field=b.closest('.mksr-file-field'),input=field?.querySelector('input[type=file]');if(!input)return;
+input.value='';input.dispatchEvent(new Event('change'));field.querySelectorAll('img.thumb,span.spinner-border').forEach(e=>e.remove());
+const status=field.querySelector('small[role=status]');if(status){status.textContent='';status.className=''}
+input.setCustomValidity('');state[input.dataset.type]=false;sync();b.disabled=true;
+}));
+const tc=f.querySelector('[name=tc]'),tcDate=f.querySelector('[name=f_tc_date]'),tcWrap=f.querySelector('.mksr-tc-date');
+const syncTc=(reset=false)=>{if(!tc||!tcDate||!tcWrap)return;tcWrap.hidden=!tc.checked;tcDate.required=tc.checked;if(tc.checked&&(reset||!tcDate.value))tcDate.value=today};
+tc?.addEventListener('change',()=>syncTc(true));syncTc();
 f.addEventListener('submit',e=>{let n=0;f.querySelectorAll('.doc').forEach(i=>n+=i.files[0]?.size||0);if(n>max){e.preventDefault();alert('The selected files are too large together. Upload some of them later.')}})});
 </script><?php
 }
