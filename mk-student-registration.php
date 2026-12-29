@@ -17,6 +17,8 @@ require __DIR__ . '/form.php';
 require __DIR__ . '/backup.php';
 
 const MKSR_CAP = 'mksr_manage';
+const MKSR_VERSION = '1.4.0';
+const MKSR_DEVELOPER = 'Malay Karmakar';
 const MKSR_FIELDS = [
  'application_id'=>['Application Number','text',0],
  'name'=>['Student name','text',1], 'father'=>["Father's name",'text',1], 'mother'=>["Mother's name",'text',0],

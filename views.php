@@ -45,8 +45,9 @@ function mksr_render(): void {
     echo '<link rel="stylesheet" href="' . $cdn . 'bootstrap@5.3.3/dist/css/bootstrap.min.css"><link rel="stylesheet" href="' . $cdn . 'bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">';
     ?><style>
 body{margin:0;background:#f3f4fa}#wpcontent{padding-left:0}#adminmenu a{text-decoration:none}
-.mksr{display:flex;min-height:100vh;background:#f3f4fa;font-size:15px}.side{width:235px;flex:none;background:#1e293b;padding-top:14px}
+.mksr{display:flex;min-height:100vh;background:#f3f4fa;font-size:15px}.side{width:235px;flex:none;background:#1e293b;padding-top:14px;display:flex;flex-direction:column}
 .side a{display:block;color:#cbd5e1;text-decoration:none;padding:12px 16px}.side a:hover,.side a.on{background:#2b3851;color:#fff}.side i{margin-right:12px}
+.side .side-meta{font-size:12px;color:#94a3b8}
 .main{flex:1;min-width:0;padding:16px 26px}.mksr .card,.mksr section{border:0;border-radius:14px;box-shadow:0 2px 10px #0f172a12;margin-bottom:16px;overflow-x:auto}
 .ico{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;font-size:18px;margin-right:8px}
 .mksr .main section{padding:24px}.mksr .main .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;align-items:end}
@@ -60,7 +61,9 @@ body{margin:0;background:#f3f4fa}#wpcontent{padding-left:0}#adminmenu a{text-dec
 @media(max-width:782px){.mksr{display:block}.side{width:auto}.side a{display:inline-block;padding:8px 10px}.main{padding:12px}}
 @media print{.side,.top,.no,#adminmenumain,#wpadminbar,#wpfooter{display:none!important}#wpcontent{margin:0!important}.head{display:block}.main{padding:0}}
 </style><div class="mksr"><nav class="side" aria-label="Student management"><h5 class="text-white px-3 pb-3 border-bottom border-secondary"><i class="bi bi-mortarboard"></i><?php echo esc_html(mksr_inst()['name'] ?: get_bloginfo('name')); ?></h5>
-<?php foreach (MKSR_VIEWS as $k => [$title, $icon, $only]) if (!$only || $admin) echo '<a class="' . ($k === $v ? 'on' : '') . '" href="' . esc_url(mksr_url($k)) . '"><i class="bi bi-' . $icon . '"></i>' . esc_html($title) . '</a>'; ?></nav>
+<div class="side-meta px-3 pb-3 border-bottom border-secondary">Software Version: <?php echo esc_html(MKSR_VERSION); ?><br>Developer name: <?php echo esc_html(MKSR_DEVELOPER); ?></div>
+<?php foreach (MKSR_VIEWS as $k => [$title, $icon, $only]) if (!$only || $admin) echo '<a class="' . ($k === $v ? 'on' : '') . '" href="' . esc_url(mksr_url($k)) . '"><i class="bi bi-' . $icon . '"></i>' . esc_html($title) . '</a>'; ?>
+<div class="side-meta px-3 py-3 mt-auto">Developed By: <?php echo esc_html(MKSR_DEVELOPER); ?></div></nav>
 <div class="main"><div class="top d-flex flex-wrap justify-content-between align-items-center mb-3"><h1 class="h4 m-0"><?php echo esc_html(MKSR_VIEWS[$v][0]); ?></h1>
 <div class="text-secondary"><i class="bi bi-person-circle"></i> <?php echo esc_html(wp_get_current_user()->display_name); ?> <a class="btn btn-outline-secondary btn-sm ms-2" href="<?php echo esc_url(wp_logout_url()); ?>"><i class="bi bi-box-arrow-right"></i> Logout</a></div></div>
 <?php
