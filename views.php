@@ -65,10 +65,11 @@ body{margin:0;background:#f3f4fa}#wpcontent{padding-left:0}#adminmenu a{text-dec
 .mksr .act{width:36px;height:36px;padding:0;display:inline-grid;place-items:center;border-radius:8px}
 @media(max-width:782px){.mksr{display:block}.side{width:auto}.side a{display:inline-block;padding:8px 10px}.main{padding:12px}}
 @media print{.side,.top,.no,#adminmenumain,#wpadminbar,#wpfooter{display:none!important}#wpcontent{margin:0!important}.head{display:block}.main{padding:0}}
-</style><div class="mksr"><nav class="side" aria-label="Student management"><h5 class="text-white px-3 pb-3 border-bottom border-secondary"><i class="bi bi-mortarboard"></i><?php echo esc_html(mksr_inst()['name'] ?: get_bloginfo('name')); ?></h5>
+</style><div class="mksr">
+<?php if (!is_admin()) { ?><nav class="side" aria-label="Student management"><h5 class="text-white px-3 pb-3 border-bottom border-secondary"><i class="bi bi-mortarboard"></i><?php echo esc_html(mksr_inst()['name'] ?: get_bloginfo('name')); ?></h5>
 <div class="side-meta px-3 pb-3 border-bottom border-secondary">Software Version: <?php echo esc_html(MKSR_VERSION); ?></div>
 <?php foreach (MKSR_VIEWS as $k => [$title, $icon, $only]) if (!$only || $admin) echo '<a class="' . ($k === $v ? 'on' : '') . '" href="' . esc_url(mksr_url($k)) . '"><i class="bi bi-' . $icon . '"></i>' . esc_html($title) . '</a>'; ?>
-<div class="side-meta px-3 py-3 mt-auto">Developed By: <?php echo esc_html(MKSR_DEVELOPER); ?></div></nav>
+<div class="side-meta px-3 py-3 mt-auto">Developed By: <?php echo esc_html(MKSR_DEVELOPER); ?></div></nav><?php } ?>
 <div class="main"><div class="top d-flex flex-wrap justify-content-between align-items-center mb-3"><h1 class="h4 m-0"><?php echo esc_html(MKSR_VIEWS[$v][0]); ?></h1>
 <div class="text-secondary"><i class="bi bi-person-circle"></i> <?php echo esc_html(wp_get_current_user()->display_name); ?> <a class="btn btn-outline-secondary btn-sm ms-2" href="<?php echo esc_url(wp_logout_url()); ?>"><i class="bi bi-box-arrow-right"></i> Logout</a></div></div>
 <?php
