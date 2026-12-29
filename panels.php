@@ -33,7 +33,9 @@ function mksr_view_list(string $url, bool $admin): void {
     $photos = [];
     if ($rows) {
         $ids = array_map(fn($r) => (int) $r->id, $rows);
-        $photos = $wpdb->get_results($wpdb->prepare('SELECT student_id,id,doc_type,mime,file FROM ' . mksr_t('student_documents') . " WHERE doc_type='photo' AND student_id IN (" . implode(',', $ids) . ')', OBJECT_K));
+        $sql = 'SELECT student_id,id,doc_type,mime,file FROM ' . mksr_t('student_documents') . " WHERE doc_type='photo' AND student_id IN (" . implode(',', $ids) . ')';
+        $photoRows = $wpdb->get_results($sql);
+        foreach ($photoRows as $photo) $photos[(int) $photo->student_id] = $photo;
     }
     ?>
 <section id="list"><style>.head{display:none}@media print{.head{display:block}}</style><div class="head"><?php mksr_letterhead(); ?></div><h2>Students (<?php echo $found; ?>)</h2>
@@ -48,7 +50,7 @@ function mksr_view_list(string $url, bool $admin): void {
 <?php if ($f['ids'] !== '') echo '<div class="wide text-secondary">Showing Aadhaar search results.</div>'; ?></form>
 <table><tr><th>Photo<th>U-DISE code<th>Admission No<th>Name<th>Father<th>Course<th>Section<th>Roll number<th>Year<th>Mobile<th class="no">Actions</tr>
 <?php foreach ($rows as $r) {
-    echo '<tr><td>' . mksr_student_photo($r, $photos[$r->id] ?? null, $url) . '</td>';
+    echo '<tr><td>' . mksr_student_photo($r, $photos[(int) $r->id] ?? null, $url) . '</td>';
     foreach (['udise','application_id','name','father','course','section','roll_number','year','mobile'] as $k) echo '<td>' . esc_html($r->$k);
     echo '<td class="no text-nowrap">';
     if (!empty($r->tc_date)) {
