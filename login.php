@@ -110,9 +110,8 @@ add_action('template_redirect', function () {
     exit;
 }, 0);
 
-add_filter('logout_url', function ($logout_url, $redirect) {
-    if ($redirect) return $logout_url;
-    return add_query_arg('redirect_to', mksr_logout_redirect(), $logout_url);
+add_filter('logout_redirect', function ($redirect_to, $requested_redirect_to) {
+    return $requested_redirect_to ? $redirect_to : mksr_logout_redirect();
 }, 10, 2);
 add_filter('login_redirect', function ($redirect_to, $requested_redirect_to, $user) {
     if ($user instanceof WP_User && $user->has_cap(MKSR_CAP)) return mksr_dashboard_url();
