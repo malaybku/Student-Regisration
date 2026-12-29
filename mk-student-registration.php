@@ -16,17 +16,19 @@ require __DIR__ . '/panels.php';
 require __DIR__ . '/views.php';
 require __DIR__ . '/form.php';
 require __DIR__ . '/backup.php';
+require __DIR__ . '/logs.php';
 
 const MKSR_CAP = 'mksr_manage';
 const MKSR_VERSION = '1.4.0';
 const MKSR_DEVELOPER = 'Malay Karmakar';
 const MKSR_FIELDS = [
- 'application_id'=>['Application Number','text',0],
+ 'application_id'=>['Admission No','text',0], 'admission_date'=>['Admission date','date',0],
  'name'=>['Student name','text',1], 'father'=>["Father's name",'text',1], 'mother'=>["Mother's name",'text',0],
  'dob'=>['Date of birth','date',1], 'gender'=>['Gender',['Male','Female','Other'],1],
  'caste'=>['Caste category',['General','SC','ST','OBC-A','OBC-B','Other'],1],
- 'year'=>['Academic year','number',1], 'course'=>['Class / course',['Class V','Class VI','Class VII','Class VIII','Class IX','Class X','Class XI','Class XII'],1], 'section'=>['Section','text',0],
- 'admission_date'=>['Admission date','date',0], 'mobile'=>['Mobile','tel',1], 'guardian_mobile'=>['Guardian mobile','tel',0],
+ 'year'=>['Academic year','number',1], 'course'=>['Class / course',['Class V','Class VI','Class VII','Class VIII','Class IX','Class X','Class XI','Class XII'],1],
+ 'section'=>['Section',['A','B','C','D'],0], 'roll_number'=>['Roll number','text',0],
+ 'mobile'=>['Mobile','tel',1], 'guardian_mobile'=>['Guardian mobile','tel',0],
  'email'=>['Email','email',0], 'udise'=>['U-DISE code','text',0],
  'address'=>['Full address','textarea',0], 'district'=>['District','text',0], 'pin'=>['PIN code','text',0], 'remarks'=>['Remarks','textarea',0],
 ];
@@ -37,12 +39,13 @@ const MKSR_DOCS = ['photo'=>'Photograph', 'birth'=>'Birth certificate', 'school'
 
 register_activation_hook(__FILE__, 'mksr_install');
 // Also runs after the plugin is updated by upload, which skips activation.
-add_action('init', function () { if (get_option('mksr_db') !== '3') mksr_install(); });
+add_action('init', function () { if (get_option('mksr_db') !== '4') mksr_install(); });
 
 function mksr_install(): void {
     global $wpdb;
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     $cols = implode('', array_map(fn($k) => "$k varchar(191) NOT NULL DEFAULT '',\n", array_keys(MKSR_FIELDS)));
+    $cols .= "tc_date varchar(10) NOT NULL DEFAULT '',\n";
     $c = $wpdb->get_charset_collate();
     dbDelta("CREATE TABLE " . mksr_t('students') . " (
 id bigint unsigned NOT NULL AUTO_INCREMENT,
@@ -56,6 +59,19 @@ PRIMARY KEY  (id),
 UNIQUE KEY reg_id (reg_id),
 KEY name (name),
 KEY year (year)
+) ENGINE=InnoDB $c;");
+    dbDelta("CREATE TABLE " . mksr_t('student_updates') . " (
+id bigint unsigned NOT NULL AUTO_INCREMENT,
+student_id bigint unsigned NOT NULL,
+reg_id varchar(30) NOT NULL DEFAULT '',
+student_name varchar(191) NOT NULL DEFAULT '',
+field varchar(191) NOT NULL,
+updated_by bigint unsigned NOT NULL DEFAULT 0,
+updated_by_name varchar(191) NOT NULL DEFAULT '',
+updated_at datetime NOT NULL,
+PRIMARY KEY  (id),
+KEY student_id (student_id),
+KEY updated_at (updated_at)
 ) ENGINE=InnoDB $c;");
     dbDelta("CREATE TABLE " . mksr_t('registration_sequences') . " (
 year int NOT NULL,
@@ -72,7 +88,7 @@ PRIMARY KEY  (id),
 UNIQUE KEY student_doc (student_id,doc_type)
 ) ENGINE=InnoDB $c;");
     add_option('mksr_key', base64_encode(random_bytes(32)), '', false);
-    update_option('mksr_db', '3');
+    update_option('mksr_db', '4');
     get_role('administrator')?->add_cap(MKSR_CAP);
     if (!get_page_by_path('student-dashboard')) {
         wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_title'=>'Student Dashboard','post_name'=>'student-dashboard','post_content'=>'[mk_student_dashboard]']);
@@ -174,7 +190,7 @@ function mksr_request(): void {
 function mksr_search(array $p): never {
     global $wpdb;
     $args = [];
-    foreach (['q','fy','fcaste','fcourse'] as $k) $args[$k] = sanitize_text_field($p[$k] ?? '');
+    foreach (['q','fy','fcaste','fcourse','fsection'] as $k) $args[$k] = sanitize_text_field($p[$k] ?? '');
     $number = preg_replace('/\s+/', '', $args['q']);
     if (preg_match('/^\d{12}$/D', $number)) {
         $ids = [];
@@ -202,13 +218,26 @@ function mksr_handle(): void {
             if (($req && $v === '') || (is_array($type) && !in_array($v, $type, true))) wp_die(esc_html("Check: $label"), '', ['back_link'=>true]);
             $d[$k] = $v;
         }
+        $id = absint($p['id'] ?? 0);
+        $oldStudent = $id ? (array) $wpdb->get_row($wpdb->prepare("SELECT * FROM $t WHERE id=%d", $id), ARRAY_A) : [];
+        if ($id && !$oldStudent) wp_die('Student not found.', '', ['back_link'=>true]);
+        $tcDate = !empty($p['tc']) ? sanitize_text_field($p['f_tc_date'] ?? '') : '';
+        if (!empty($p['tc']) && $tcDate === '') $tcDate = current_time('Y-m-d');
+        if ($tcDate !== '') {
+            $date = DateTime::createFromFormat('!Y-m-d', $tcDate);
+            if (!$date || $date->format('Y-m-d') !== $tcDate) wp_die('Invalid TC date.', '', ['back_link'=>true]);
+        }
+        $d['tc_date'] = $tcDate;
+        $extra = [];
         $year = (int) $d['year'];
         if ($year < 1900 || $year > 2200) wp_die('Invalid year.', '', ['back_link'=>true]);
-        if ($d['application_id'] !== '' && $wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE application_id=%s AND id<>%d", $d['application_id'], absint($p['id'] ?? 0)))) wp_die('This application number is already used by another student.', '', ['back_link'=>true]);
+        if ($d['application_id'] !== '' && $wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE application_id=%s AND id<>%d", $d['application_id'], absint($p['id'] ?? 0)))) wp_die('This admission number is already used by another student.', '', ['back_link'=>true]);
         $aadhaar = preg_replace('/\s+/', '', sanitize_text_field($p['aadhaar'] ?? ''));
         if ($aadhaar !== '') {
             if (!preg_match('/^\d{12}$/D', $aadhaar)) wp_die('Aadhaar number must be 12 digits.', '', ['back_link'=>true]);
             $d['aadhaar'] = mksr_hide($aadhaar);
+            $oldAadhaar = !empty($oldStudent['aadhaar']) ? mksr_show($oldStudent['aadhaar']) : '';
+            if ($oldAadhaar !== $aadhaar) $extra['aadhaar'] = 'Aadhaar number';
         }
         $files = [];
         foreach (array_keys(MKSR_DOCS) as $k) {
@@ -219,15 +248,20 @@ function mksr_handle(): void {
         }
         $d['updated_by'] = get_current_user_id();
         $d['updated_at'] = current_time('mysql');
-        if ($id = absint($p['id'] ?? 0)) {
+        if ($id) {
             $ok = $wpdb->update($t, $d, ['id'=>$id]);
         } else {
             $ok = mksr_insert($d);
         }
         if ($ok === false) wp_die('Could not save the record.', '', ['back_link'=>true]);
         $id = $id ?: (int) $wpdb->insert_id;
-        foreach ($files as $k => $tmp) mksr_upload($id, $k, $tmp);
-        wp_safe_redirect(add_query_arg('saved', $id, mksr_url('registration')));
+        foreach ($files as $k => $tmp) {
+            mksr_upload($id, $k, $tmp);
+            $extra['doc_' . $k] = MKSR_DOCS[$k];
+        }
+        if ($oldStudent) mksr_log_student_changes($oldStudent, $d, $extra);
+        $redirect = $oldStudent ? add_query_arg('edit', $id, mksr_url('registration')) : mksr_url('registration');
+        wp_safe_redirect(add_query_arg('saved', $id, $redirect));
         exit;
     } elseif ($do === 'delete' && current_user_can('manage_options')) {
         $id = absint($p['id'] ?? 0);
@@ -268,7 +302,7 @@ function mksr_insert(array $d): int|false {
 function mksr_build(): string {
     global $wpdb;
     $data = ['version'=>2, 'institution'=>mksr_inst()];
-    foreach (['students','registration_sequences','student_documents'] as $n) {
+    foreach (['students','registration_sequences','student_documents','student_updates'] as $n) {
         $data[$n] = $wpdb->get_results('SELECT * FROM ' . mksr_t($n), ARRAY_A);
         if ($wpdb->last_error) wp_die('Backup failed.');
     }
@@ -345,7 +379,7 @@ function mksr_restore(): void {
     $data = $gz === false ? null : json_decode((string) gzdecode($gz), true);
     if (!in_array($data['version'] ?? 0, [1, 2], true)) wp_die('This backup is damaged or cannot be opened on this site.', '', ['back_link'=>true]);
     // Column names and file types come from the file, so check them before use.
-    foreach (['students','registration_sequences','student_documents'] as $n) {
+    foreach (['students','registration_sequences','student_documents','student_updates'] as $n) {
         foreach ($data[$n] ?? [] as $row) {
             foreach (array_keys($row) as $k) if (!preg_match('/^[a-z_]+$/D', (string) $k)) wp_die('Invalid backup file.');
             if ($n === 'student_documents' && (!isset(MKSR_DOCS[$row['doc_type']]) || !in_array($row['mime'], ['image/jpeg','image/png','application/pdf'], true))) wp_die('Invalid backup file.');
@@ -364,9 +398,9 @@ function mksr_restore(): void {
     }
     $data['student_documents'] = $docs;
     $wpdb->query('START TRANSACTION');
-    foreach (['students','registration_sequences','student_documents'] as $n) {
+    foreach (['students','registration_sequences','student_documents','student_updates'] as $n) {
         $ok = $wpdb->query('DELETE FROM ' . mksr_t($n)) !== false;
-        foreach ($data[$n] as $row) $ok = $ok && $wpdb->insert(mksr_t($n), $row);
+        foreach ($data[$n] ?? [] as $row) $ok = $ok && $wpdb->insert(mksr_t($n), $row);
         if (!$ok) { $wpdb->query('ROLLBACK'); mksr_unlink($new); wp_die('Restore failed. Nothing was changed.'); }
     }
     if ($wpdb->query('COMMIT') === false) { mksr_unlink($new); wp_die('Restore failed.'); }

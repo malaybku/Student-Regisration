@@ -6,7 +6,7 @@ const MKSR_VIEWS = [
     'dashboard'=>['Dashboard','speedometer2',false], 'registration'=>['New Registration','person-plus',false],
     'students'=>['All Students','people',false], 'import'=>['Import / Export','arrow-left-right',true],
     'backup'=>['Backup & Restore','cloud-arrow-up',true],
-    'institution'=>['Institution Settings','gear',true],
+    'institution'=>['Institution Settings','gear',true], 'logs'=>['Update Log','clock-history',true],
 ];
 
 function mksr_view(): string {
@@ -53,16 +53,19 @@ body{margin:0;background:#f3f4fa}#wpcontent{padding-left:0}#adminmenu a{text-dec
 .ico{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;font-size:18px;margin-right:8px}
 .mksr .main section{padding:24px}.mksr .main .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;align-items:end}
 .mksr .g label{font-weight:500;color:#475569;margin:0}.mksr .g .wide{grid-column:1/-1}.mksr .g>button{justify-self:start}
-.mksr .main .student-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) max-content;gap:18px 16px;align-items:end}
+.mksr .main .student-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) max-content;gap:18px 16px;align-items:end}
 .mksr .main .student-filters .wide{grid-column:1/-1}.mksr .main .student-filters .student-filter-actions{grid-column:auto;justify-self:start;white-space:nowrap}
 .mksr .main .student-filters label{font-weight:500;color:#475569;margin:0}
 .mksr .form-control,.mksr .form-select{display:block;width:100%;max-width:none;min-height:42px;border:1px solid #dbe1ea;border-radius:10px;margin-top:6px;padding:8px 12px;color:#0f172a}
 .mksr h2{font-size:1.1rem}.mksr h3{font-size:1rem;margin-top:24px}
-@media(max-width:991px){.mksr .main .student-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.mksr .main .student-filters .student-filter-actions{grid-column:1/-1}}
+@media(max-width:1200px){.mksr .main .student-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.mksr .main .student-filters .student-filter-actions{grid-column:1/-1}}
 @media(max-width:600px){.mksr .main .g,.mksr .main .student-filters{grid-template-columns:1fr}.mksr .main .student-filters .wide,.mksr .main .student-filters .student-filter-actions{grid-column:1/-1}}.mksr td form{display:inline}.mksr section form{margin-bottom:12px}.head{display:none}
 .mksr .thumb{width:96px;height:96px;object-fit:cover;border:1px solid #dbe1ea;border-radius:10px;display:inline-grid;place-items:center;background:#fff}
 .mksr .form-switch{padding-left:2.5em}.mksr .form-switch .form-check-input{float:left;margin-left:-2.5em;width:2em;height:1em;min-width:2em}.mksr .form-switch .form-check-input::before{content:none}.mksr .form-switch .form-check-label{display:inline-block}
 .mksr .act{width:36px;height:36px;padding:0;display:inline-grid;place-items:center;border-radius:8px}
+.mksr-student-photo{width:48px;height:48px;object-fit:cover;border:1px solid #dbe1ea;border-radius:50%;background:#f1f5f9}
+.mksr-tc{display:flex;flex-wrap:wrap;gap:16px;align-items:end}.mksr-tc-check{display:flex;align-items:center;gap:8px}.mksr-tc-date{flex:1;min-width:220px}.mksr-tc-date[hidden]{display:none}
+.mksr-update-log{margin-top:8px}.mksr-update-log h3{margin-top:20px}
 @media(max-width:782px){.mksr{display:block}.side{width:auto}.side a{display:inline-block;padding:8px 10px}.main{padding:12px}}
 @media print{.side,.top,.no,#adminmenumain,#wpadminbar,#wpfooter{display:none!important}#wpcontent{margin:0!important}.head{display:block}.main{padding:0}}
 </style><div class="mksr">
@@ -79,6 +82,7 @@ body{margin:0;background:#f3f4fa}#wpcontent{padding-left:0}#adminmenu a{text-dec
     elseif ($v === 'students') mksr_view_list($url, $admin);
     elseif ($v === 'import') mksr_csv_panel();
     elseif ($v === 'institution') mksr_inst_panel();
+    elseif ($v === 'logs') mksr_view_logs();
     else mksr_view_backup($url);
     ?></div></div><script>
 (function(){const add=(q,c)=>document.querySelectorAll('.mksr .main '+q).forEach(e=>e.classList.add(...c.split(' ')));
@@ -132,7 +136,7 @@ function mksr_view_dashboard(): void {
         $js[] = ['type'=>$type, 'data'=>['labels'=>array_map('strval', array_keys($rows)), 'datasets'=>[['label'=>'Students', 'data'=>$values]]]];
         echo '<div class="col-lg-' . $w . '"><div class="card p-3 h-100 m-0"><h6>' . esc_html($title) . '</h6><div style="position:relative;height:240px"><canvas id="c' . $i . '"></canvas></div></div></div>';
     }
-    echo '</div><div class="card p-3 mt-3"><h6>Recent registrations</h6><table><tr><th>Registration ID<th>Application Number<th>Name<th>Course<th>Registered</tr>';
+    echo '</div><div class="card p-3 mt-3"><h6>Recent registrations</h6><table><tr><th>Registration ID<th>Admission No<th>Name<th>Course<th>Registered</tr>';
     foreach ($wpdb->get_results("SELECT * FROM $t ORDER BY id DESC LIMIT 5") as $r) echo '<tr><td>' . esc_html($r->reg_id) . '<td>' . esc_html($r->application_id) . '<td>' . esc_html($r->name) . '<td>' . esc_html($r->course) . '<td>' . esc_html($r->created_at);
     echo '</table></div><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script><script>if(window.Chart){Chart.defaults.maintainAspectRatio=false;'
         . wp_json_encode($js, JSON_HEX_TAG) . '.forEach((c,i)=>{if(c.type!=="doughnut"){c.data.datasets[0].backgroundColor="#4f46e5";c.options={scales:{y:{beginAtZero:true,ticks:{precision:0}}},plugins:{legend:{display:false}}}}else c.data.datasets[0].backgroundColor=["#4f46e5","#0ea5e9","#10b981","#f59e0b","#ef4444","#8b5cf6"];new Chart(document.getElementById("c"+i),c)})}</script>';
