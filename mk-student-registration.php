@@ -11,6 +11,7 @@ defined('ABSPATH') || exit;
 require __DIR__ . '/drive.php';
 require __DIR__ . '/csv.php';
 require __DIR__ . '/print.php';
+require __DIR__ . '/login.php';
 require __DIR__ . '/panels.php';
 require __DIR__ . '/views.php';
 require __DIR__ . '/form.php';
@@ -76,6 +77,7 @@ UNIQUE KEY student_doc (student_id,doc_type)
     if (!get_page_by_path('student-dashboard')) {
         wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_title'=>'Student Dashboard','post_name'=>'student-dashboard','post_content'=>'[mk_student_dashboard]']);
     }
+    mksr_create_login_page();
 }
 
 // Documents are encrypted on disk, so a direct web request reveals nothing.
@@ -128,7 +130,10 @@ function mksr_upload(int $student, string $type, string $tmp): void {
 // The page is drawn without the theme.
 add_action('template_redirect', function () {
     if (!is_page('student-dashboard')) return;
-    if (!is_user_logged_in()) auth_redirect();
+    if (!is_user_logged_in()) {
+        wp_safe_redirect(mksr_login_url());
+        exit;
+    }
     if (!current_user_can(MKSR_CAP)) wp_die('Access denied.', '', ['response'=>403]);
     mksr_request();
     mksr_render();
