@@ -36,6 +36,11 @@ add_action('admin_menu', function () {
     }
 });
 
+add_filter('admin_body_class', function (string $classes): string {
+    $page = sanitize_key($_GET['page'] ?? '');
+    return $page === 'mksr' || str_starts_with($page, 'mksr-') ? $classes . ' mksr-admin' : $classes;
+});
+
 function mksr_render(): void {
     $v = mksr_view();
     $url = mksr_url($v);
@@ -44,7 +49,9 @@ function mksr_render(): void {
     if (!is_admin()) echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . esc_html(MKSR_VIEWS[$v][0]) . '</title></head><body>';
     echo '<link rel="stylesheet" href="' . $cdn . 'bootstrap@5.3.3/dist/css/bootstrap.min.css"><link rel="stylesheet" href="' . $cdn . 'bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">';
     ?><style>
-body{margin:0;background:#f3f4fa}#wpcontent{padding-left:0}#adminmenu a{text-decoration:none}
+body{margin:0;background:#f3f4fa}#adminmenu a{text-decoration:none}
+body.mksr-admin #adminmenumain,body.mksr-admin #wpadminbar,body.mksr-admin #wpfooter{display:none!important}
+body.mksr-admin #wpcontent,body.mksr-admin #wpbody,body.mksr-admin #wpbody-content{margin:0!important;padding:0!important}
 .mksr{display:flex;min-height:100vh;background:#f3f4fa;font-size:15px}.side{width:235px;flex:none;background:#1e293b;padding-top:14px;display:flex;flex-direction:column}
 .side a{display:block;color:#cbd5e1;text-decoration:none;padding:12px 16px}.side a:hover,.side a.on{background:#2b3851;color:#fff}.side i{margin-right:12px}
 .side .side-meta{font-size:12px;color:#94a3b8}
@@ -52,16 +59,20 @@ body{margin:0;background:#f3f4fa}#wpcontent{padding-left:0}#adminmenu a{text-dec
 .ico{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;font-size:18px;margin-right:8px}
 .mksr .main section{padding:24px}.mksr .main .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;align-items:end}
 .mksr .g label{font-weight:500;color:#475569;margin:0}.mksr .g .wide{grid-column:1/-1}.mksr .g>button{justify-self:start}
+.mksr .main .student-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) max-content;gap:18px 16px;align-items:end}
+.mksr .main .student-filters .wide{grid-column:1/-1}.mksr .main .student-filters .student-filter-actions{grid-column:auto;justify-self:start;white-space:nowrap}
+.mksr .main .student-filters label{font-weight:500;color:#475569;margin:0}
 .mksr .form-control,.mksr .form-select{display:block;width:100%;max-width:none;min-height:42px;border:1px solid #dbe1ea;border-radius:10px;margin-top:6px;padding:8px 12px;color:#0f172a}
 .mksr h2{font-size:1.1rem}.mksr h3{font-size:1rem;margin-top:24px}
-@media(max-width:600px){.mksr .main .g{grid-template-columns:1fr}}.mksr td form{display:inline}.mksr section form{margin-bottom:12px}.head{display:none}
+@media(max-width:991px){.mksr .main .student-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.mksr .main .student-filters .student-filter-actions{grid-column:1/-1}}
+@media(max-width:600px){.mksr .main .g,.mksr .main .student-filters{grid-template-columns:1fr}.mksr .main .student-filters .wide,.mksr .main .student-filters .student-filter-actions{grid-column:1/-1}}.mksr td form{display:inline}.mksr section form{margin-bottom:12px}.head{display:none}
 .mksr .thumb{width:96px;height:96px;object-fit:cover;border:1px solid #dbe1ea;border-radius:10px;display:inline-grid;place-items:center;background:#fff}
-.mksr .form-switch .form-check-input{width:2em;height:1em;min-width:2em}.mksr .form-switch .form-check-input::before{content:none}
+.mksr .form-switch{padding-left:2.5em}.mksr .form-switch .form-check-input{float:left;margin-left:-2.5em;width:2em;height:1em;min-width:2em}.mksr .form-switch .form-check-input::before{content:none}.mksr .form-switch .form-check-label{display:inline-block}
 .mksr .act{width:36px;height:36px;padding:0;display:inline-grid;place-items:center;border-radius:8px}
 @media(max-width:782px){.mksr{display:block}.side{width:auto}.side a{display:inline-block;padding:8px 10px}.main{padding:12px}}
 @media print{.side,.top,.no,#adminmenumain,#wpadminbar,#wpfooter{display:none!important}#wpcontent{margin:0!important}.head{display:block}.main{padding:0}}
 </style><div class="mksr"><nav class="side" aria-label="Student management"><h5 class="text-white px-3 pb-3 border-bottom border-secondary"><i class="bi bi-mortarboard"></i><?php echo esc_html(mksr_inst()['name'] ?: get_bloginfo('name')); ?></h5>
-<div class="side-meta px-3 pb-3 border-bottom border-secondary">Software Version: <?php echo esc_html(MKSR_VERSION); ?><br>Developer name: <?php echo esc_html(MKSR_DEVELOPER); ?></div>
+<div class="side-meta px-3 pb-3 border-bottom border-secondary">Software Version: <?php echo esc_html(MKSR_VERSION); ?></div>
 <?php foreach (MKSR_VIEWS as $k => [$title, $icon, $only]) if (!$only || $admin) echo '<a class="' . ($k === $v ? 'on' : '') . '" href="' . esc_url(mksr_url($k)) . '"><i class="bi bi-' . $icon . '"></i>' . esc_html($title) . '</a>'; ?>
 <div class="side-meta px-3 py-3 mt-auto">Developed By: <?php echo esc_html(MKSR_DEVELOPER); ?></div></nav>
 <div class="main"><div class="top d-flex flex-wrap justify-content-between align-items-center mb-3"><h1 class="h4 m-0"><?php echo esc_html(MKSR_VIEWS[$v][0]); ?></h1>
@@ -77,7 +88,7 @@ body{margin:0;background:#f3f4fa}#wpcontent{padding-left:0}#adminmenu a{text-dec
     ?></div></div><script>
 (function(){const add=(q,c)=>document.querySelectorAll('.mksr .main '+q).forEach(e=>e.classList.add(...c.split(' ')));
 add('section','card card-body');const names={pass:'Backup passphrase',client_id:'Client ID',secret:'Client secret',stored:'Saved backup',file:'Or upload a backup file',time:'Backup time',csv:'CSV file',dupes:'Duplicates',mode:'Action',y:'Academic year',q:'Search by ID, name or mobile',doc_type:'Document type',doc:'File (JPG, PNG or PDF)'};
-document.querySelectorAll('.mksr .main section form').forEach(f=>{const fields=f.querySelectorAll('input:not([type=hidden]):not([type=checkbox]),select,textarea');if(!fields.length)return;f.classList.add('g');
+document.querySelectorAll('.mksr .main form.g').forEach(f=>{const fields=f.querySelectorAll('input:not([type=hidden]):not([type=checkbox]),select,textarea');if(!fields.length)return;
 fields.forEach(e=>{if(e.closest('label'))return;const l=document.createElement('label');e.before(l);l.append(names[e.name]||e.placeholder||e.name,e)})});
 add('input:not([type=checkbox]):not([type=hidden])','form-control');add('textarea','form-control');add('select','form-select');
 add('button:not(.act):not(.btn)','btn btn-primary btn-sm');add('table','table table-hover align-middle');

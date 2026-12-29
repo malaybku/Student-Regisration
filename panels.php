@@ -18,14 +18,14 @@ function mksr_view_list(string $url, bool $admin): void {
     $found = (int) $wpdb->get_var("SELECT COUNT(*) FROM $t $where");
     ?>
 <section id="list"><style>.head{display:none}@media print{.head{display:block}}</style><div class="head"><?php mksr_letterhead(); ?></div><h2>Students (<?php echo $found; ?>)</h2>
-<form class="no" method="post" action="<?php echo esc_url($url); ?>"><?php wp_nonce_field('mksr'); ?><input type="hidden" name="do" value="search">
+<form class="no student-filters" method="post" action="<?php echo esc_url($url); ?>"><?php wp_nonce_field('mksr'); ?><input type="hidden" name="do" value="search">
 <label class="wide">Search<input name="q" value="<?php echo esc_attr($q); ?>" placeholder="ID, name, father, mother, mobile or 12-digit Aadhaar" autocomplete="off"></label>
 <?php foreach (['fy'=>['Year', $years], 'fcaste'=>['Caste category', MKSR_FIELDS['caste'][1]], 'fcourse'=>['Class / course', MKSR_FIELDS['course'][1]]] as $k => [$label, $options]) {
     echo '<label>' . esc_html($label) . '<select name="' . $k . '"><option value="">All</option>';
     foreach ($options as $o) echo '<option' . selected($f[$k], $o, false) . '>' . esc_html($o) . '</option>';
     echo '</select></label>';
 } ?>
-<div class="wide d-flex gap-2"><button>Search</button> <a class="btn btn-outline-secondary btn-sm" href="<?php echo esc_url($url); ?>">Reset</a> <button type="button" onclick="print()">Print</button></div>
+<div class="student-filter-actions d-flex gap-2"><button>Search</button> <a class="btn btn-outline-secondary btn-sm" href="<?php echo esc_url($url); ?>">Reset</a> <button type="button" onclick="print()">Print</button></div>
 <?php if ($f['ids'] !== '') echo '<div class="wide text-secondary">Showing Aadhaar search results.</div>'; ?></form>
 <table><tr><th>Registration ID<th>Application No.<th>Name<th>Father<th>Course<th>Year<th>Mobile<th class="no">Actions</tr>
 <?php foreach ($rows as $r) {

@@ -33,7 +33,7 @@ function mksr_view_backup(string $url): void {
     $next = wp_next_scheduled('mksr_daily');
     $msg = ['now'=>'Backup created.', 'remove'=>'Backup deleted.', 'gdelete'=>'Drive backup deleted.', 'restore'=>'Backup restored.', 'settings'=>'Settings saved.', 'gtest'=>'Google Drive connection works.', 'gdisconnect'=>'Google Drive disconnected.'][sanitize_key($_GET['done'] ?? '')] ?? '';
     $input = fn(string $name, string $label, string $type, string $value = '', string $help = '') => print '<label class="d-block mb-3 w-100">' . esc_html($label) . '<input class="form-control" type="' . $type . '" name="' . $name . '" value="' . esc_attr($value) . '"' . ($type === 'number' ? ' min="0"' : '') . ($type === 'password' ? ' autocomplete="new-password"' : '') . '>' . ($help ? '<small class="text-secondary d-block mt-1">' . esc_html($help) . '</small>' : '') . '</label>';
-    $switch = fn(string $name, string $label, bool $on) => print '<div class="form-check form-switch mb-3"><label class="form-check-label"><input class="form-check-input" type="checkbox" role="switch" name="' . $name . '" value="1"' . checked($on, true, false) . '> ' . esc_html($label) . '</label></div>';
+    $switch = fn(string $name, string $label, bool $on) => print '<div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" role="switch" id="mksr-switch-' . esc_attr($name) . '" name="' . esc_attr($name) . '" value="1"' . checked($on, true, false) . '><label class="form-check-label" for="mksr-switch-' . esc_attr($name) . '">' . esc_html($label) . '</label></div>';
     ?>
 <p class="text-secondary">Backs up all student records, documents and institution settings. Use a backup to roll this site back, or download it and restore it on another site.</p>
 <div class="row g-4"><div class="col-xl-7">
@@ -50,7 +50,7 @@ if (!empty($d['refresh'])) {
 } ?>
 <h6 class="mt-4">Restore</h6>
 <p class="text-danger"><strong>A restore replaces all student records, documents and institution settings on this site with those in the backup.</strong> A safety backup of the current data is saved first.</p>
-<div class="card card-body"><?php $form('restore', 'enctype="multipart/form-data"'); ?>
+<div class="card card-body"><?php $form('restore', 'class="g" enctype="multipart/form-data"'); ?>
 <input class="form-control mb-3" type="file" name="file" accept=".mkbak" aria-label="Backup file">
 <label class="d-block mb-3">Or choose a saved backup<select class="form-select" name="stored"><option value="">None</option><?php foreach ($files as $f) echo '<option>' . esc_html(basename($f)) . '</option>'; foreach ($remote as $r) echo '<option value="drive:' . esc_attr($r['id']) . '">Drive: ' . esc_html($r['name']) . '</option>'; ?></select></label>
 <label class="d-block mb-3">Type RESTORE to confirm<input class="form-control" name="confirm" pattern="RESTORE" required autocomplete="off"></label>
