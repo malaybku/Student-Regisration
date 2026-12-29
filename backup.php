@@ -50,7 +50,7 @@ if (!empty($d['refresh'])) {
 } ?>
 <h6 class="mt-4">Restore</h6>
 <p class="text-danger"><strong>A restore replaces all student records, documents and institution settings on this site with those in the backup.</strong> A safety backup of the current data is saved first.</p>
-<div class="card card-body"><?php $form('restore', 'class="g" enctype="multipart/form-data"'); ?>
+<div class="card card-body"><?php $form('restore', 'enctype="multipart/form-data"'); ?>
 <input class="form-control mb-3" type="file" name="file" accept=".mkbak" aria-label="Backup file">
 <label class="d-block mb-3">Or choose a saved backup<select class="form-select" name="stored"><option value="">None</option><?php foreach ($files as $f) echo '<option>' . esc_html(basename($f)) . '</option>'; foreach ($remote as $r) echo '<option value="drive:' . esc_attr($r['id']) . '">Drive: ' . esc_html($r['name']) . '</option>'; ?></select></label>
 <label class="d-block mb-3">Type RESTORE to confirm<input class="form-control" name="confirm" pattern="RESTORE" required autocomplete="off"></label>

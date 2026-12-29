@@ -111,10 +111,10 @@ function mksr_csv_panel(): void {
     $url = mksr_url();
     $link = fn(string $m) => wp_nonce_url(add_query_arg('csv', $m, $url), 'mksr_csv');
     echo '<section id="csv" class="no"><h2>Import &amp; export</h2><p><a href="' . esc_url($link('template')) . '">Download import template</a> | <a href="' . esc_url($link('export')) . '">Export all students</a></p>';
-    echo '<form class="g"><input type="hidden" name="csv" value="export">';
+    echo '<form><input type="hidden" name="csv" value="export">';
     mksr_hidden();
     wp_nonce_field('mksr_csv', '_wpnonce', false);
-    echo '<input type="number" name="y" placeholder="Year" required> <button>Export one year</button></form><h3>Import</h3><form class="g" method="post" enctype="multipart/form-data">';
+    echo '<input type="number" name="y" placeholder="Year" required> <button>Export one year</button></form><h3>Import</h3><form method="post" enctype="multipart/form-data">';
     wp_nonce_field('mksr');
     echo '<input type="hidden" name="do" value="import"><input type="file" name="csv" accept=".csv" required> <select name="dupes"><option value="skip">Skip duplicates</option><option value="update">Update duplicates</option></select> <select name="mode"><option value="check">Check only</option><option value="import">Import</option></select> <button>Run</button></form></section>';
 }

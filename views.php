@@ -88,7 +88,7 @@ body.mksr-admin #wpcontent,body.mksr-admin #wpbody,body.mksr-admin #wpbody-conte
     ?></div></div><script>
 (function(){const add=(q,c)=>document.querySelectorAll('.mksr .main '+q).forEach(e=>e.classList.add(...c.split(' ')));
 add('section','card card-body');const names={pass:'Backup passphrase',client_id:'Client ID',secret:'Client secret',stored:'Saved backup',file:'Or upload a backup file',time:'Backup time',csv:'CSV file',dupes:'Duplicates',mode:'Action',y:'Academic year',q:'Search by ID, name or mobile',doc_type:'Document type',doc:'File (JPG, PNG or PDF)'};
-document.querySelectorAll('.mksr .main form.g').forEach(f=>{const fields=f.querySelectorAll('input:not([type=hidden]):not([type=checkbox]),select,textarea');if(!fields.length)return;
+document.querySelectorAll('.mksr .main section form:not(.student-filters)').forEach(f=>{const fields=f.querySelectorAll('input:not([type=hidden]):not([type=checkbox]),select,textarea');if(!fields.length)return;f.classList.add('g');
 fields.forEach(e=>{if(e.closest('label'))return;const l=document.createElement('label');e.before(l);l.append(names[e.name]||e.placeholder||e.name,e)})});
 add('input:not([type=checkbox]):not([type=hidden])','form-control');add('textarea','form-control');add('select','form-select');
 add('button:not(.act):not(.btn)','btn btn-primary btn-sm');add('table','table table-hover align-middle');
