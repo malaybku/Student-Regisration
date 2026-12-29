@@ -49,6 +49,7 @@ body{margin:0;background:#f3f4fa}#wpcontent{padding-left:0}#adminmenu a{text-dec
 .side a{display:block;color:#cbd5e1;text-decoration:none;padding:12px 16px}.side a:hover,.side a.on{background:#2b3851;color:#fff}.side i{margin-right:12px}
 .side .side-meta{font-size:12px;color:#94a3b8}
 .main{flex:1;min-width:0;padding:16px 26px}.mksr .card,.mksr section{border:0;border-radius:14px;box-shadow:0 2px 10px #0f172a12;margin-bottom:16px;overflow-x:auto}
+.mksr .main .card{width:100%;max-width:none}
 .ico{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;font-size:18px;margin-right:8px}
 .mksr .main section{padding:24px}.mksr .main .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;align-items:end}
 .mksr .g label{font-weight:500;color:#475569;margin:0}.mksr .g .wide{grid-column:1/-1}.mksr .g>button{justify-self:start}
