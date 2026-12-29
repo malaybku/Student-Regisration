@@ -66,6 +66,7 @@ body{margin:0;background:#f3f4fa}#wpcontent{padding-left:0}#adminmenu a{text-dec
 .mksr-student-photo{width:48px;height:48px;object-fit:cover;border:1px solid #dbe1ea;border-radius:50%;background:#f1f5f9}
 .mksr-tc{display:flex;flex-wrap:wrap;gap:16px;align-items:end}.mksr-tc-check{display:flex;align-items:center;gap:8px}.mksr-tc-date{flex:1;min-width:220px}.mksr-tc-date[hidden]{display:none}
 .mksr-update-log{margin-top:8px}.mksr-update-log h3{margin-top:20px}
+.mksr-file-field{display:grid;gap:8px}.mksr-file-field .mksr-remove-file{justify-self:start}.mksr-document-saved .btn{margin-top:8px}
 @media(max-width:782px){.mksr{display:block}.side{width:auto}.side a{display:inline-block;padding:8px 10px}.main{padding:12px}}
 @media print{.side,.top,.no,#adminmenumain,#wpadminbar,#wpfooter{display:none!important}#wpcontent{margin:0!important}.head{display:block}.main{padding:0}}
 </style><div class="mksr">

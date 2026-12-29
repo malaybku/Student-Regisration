@@ -142,6 +142,18 @@ function mksr_upload(int $student, string $type, string $tmp): void {
     if ($wpdb->replace($t, ['student_id'=>$student, 'doc_type'=>$type, 'mime'=>$mime, 'file'=>$new]) === false) { mksr_unlink([$new]); wp_die('The student was saved, but a document was not. Edit the student to add it.'); }
     if ($old) mksr_unlink([$old]);
 }
+function mksr_remove_document(int $student, string $type): void {
+    global $wpdb;
+    if (!current_user_can(MKSR_CAP) || !isset(MKSR_DOCS[$type])) wp_die('Access denied.');
+    $t = mksr_t('student_documents');
+    $doc = $wpdb->get_row($wpdb->prepare("SELECT * FROM $t WHERE student_id=%d AND doc_type=%s", $student, $type));
+    if (!$doc) wp_die('Document not found.');
+    $studentRow = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . mksr_t('students') . ' WHERE id=%d', $student), ARRAY_A);
+    if (!$studentRow) wp_die('Student not found.');
+    if ($wpdb->delete($t, ['id'=>$doc->id]) === false) wp_die('Could not remove the document.');
+    mksr_unlink([$doc->file]);
+    mksr_log_student_changes($studentRow, [], ['doc_' . $type => MKSR_DOCS[$type] . ' removed']);
+}
 
 // The page is drawn without the theme.
 add_action('template_redirect', function () {
@@ -210,6 +222,12 @@ function mksr_handle(): void {
     $p = wp_unslash($_POST);
     $do = $p['do'] ?? '';
     $t = mksr_t('students');
+    if ($do === 'save' && !empty($p['remove_doc'])) {
+        $student = absint($p['id'] ?? 0);
+        mksr_remove_document($student, sanitize_key($p['remove_doc']));
+        wp_safe_redirect(add_query_arg('edit', $student, mksr_url('registration')));
+        exit;
+    }
     if ($do === 'search') mksr_search($p);
     if ($do === 'save') {
         $d = [];

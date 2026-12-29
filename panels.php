@@ -23,7 +23,7 @@ function mksr_view_list(string $url, bool $admin): void {
     $f = [];
     foreach (['fy','fcaste','fcourse','fsection','ids'] as $k) $f[$k] = sanitize_text_field(wp_unslash($_GET[$k] ?? ''));
     $like = '%' . $wpdb->esc_like($q) . '%';
-    $cols = ['reg_id','application_id','name','father','mother','mobile','guardian_mobile'];
+    $cols = ['reg_id','udise','application_id','name','father','mother','mobile','guardian_mobile'];
     $where = $wpdb->prepare('WHERE (' . implode(' LIKE %s OR ', $cols) . ' LIKE %s)', array_fill(0, count($cols), $like));
     foreach (['fy'=>'year', 'fcaste'=>'caste', 'fcourse'=>'course', 'fsection'=>'section'] as $k => $col) if ($f[$k] !== '') $where .= $wpdb->prepare(" AND $col=%s", $f[$k]);
     if ($f['ids'] !== '') $where .= ' AND id IN (' . implode(',', array_map('absint', explode(',', $f['ids']))) . ')';
@@ -46,10 +46,10 @@ function mksr_view_list(string $url, bool $admin): void {
 } ?>
 <div class="student-filter-actions d-flex gap-2"><button>Search</button> <a class="btn btn-outline-secondary btn-sm" href="<?php echo esc_url($url); ?>">Reset</a> <button type="button" onclick="print()">Print</button></div>
 <?php if ($f['ids'] !== '') echo '<div class="wide text-secondary">Showing Aadhaar search results.</div>'; ?></form>
-<table><tr><th>Photo<th>Registration ID<th>Admission No<th>Name<th>Father<th>Course<th>Section<th>Roll number<th>Year<th>Mobile<th class="no">Actions</tr>
+<table><tr><th>Photo<th>U-DISE code<th>Admission No<th>Name<th>Father<th>Course<th>Section<th>Roll number<th>Year<th>Mobile<th class="no">Actions</tr>
 <?php foreach ($rows as $r) {
     echo '<tr><td>' . mksr_student_photo($r, $photos[$r->id] ?? null, $url) . '</td>';
-    foreach (['reg_id','application_id','name','father','course','section','roll_number','year','mobile'] as $k) echo '<td>' . esc_html($r->$k);
+    foreach (['udise','application_id','name','father','course','section','roll_number','year','mobile'] as $k) echo '<td>' . esc_html($r->$k);
     echo '<td class="no text-nowrap">';
     if (!empty($r->tc_date)) {
         $time = strtotime($r->tc_date);
