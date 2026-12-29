@@ -49,7 +49,6 @@ body{margin:0;background:#f3f4fa}#wpcontent{padding-left:0}#adminmenu a{text-dec
 .side a{display:block;color:#cbd5e1;text-decoration:none;padding:12px 16px}.side a:hover,.side a.on{background:#2b3851;color:#fff}.side i{margin-right:12px}
 .side .side-meta{font-size:12px;color:#94a3b8}
 .main{flex:1;min-width:0;padding:16px 26px}.mksr .card,.mksr section{border:0;border-radius:14px;box-shadow:0 2px 10px #0f172a12;margin-bottom:16px;overflow-x:auto}
-.mksr .main .card{width:auto!important}
 .ico{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;font-size:18px;margin-right:8px}
 .mksr .main section{padding:24px}.mksr .main .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;align-items:end}
 .mksr .g label{font-weight:500;color:#475569;margin:0}.mksr .g .wide{grid-column:1/-1}.mksr .g>button{justify-self:start}
@@ -67,7 +66,7 @@ body{margin:0;background:#f3f4fa}#wpcontent{padding-left:0}#adminmenu a{text-dec
 @media print{.side,.top,.no,#adminmenumain,#wpadminbar,#wpfooter{display:none!important}#wpcontent{margin:0!important}.head{display:block}.main{padding:0}}
 </style><div class="mksr">
 <?php if (!is_admin()) { ?><nav class="side" aria-label="Student management"><h5 class="text-white px-3 pb-3 border-bottom border-secondary"><i class="bi bi-mortarboard"></i><?php echo esc_html(mksr_inst()['name'] ?: get_bloginfo('name')); ?></h5>
-<div class="side-meta px-3 pb-3 border-bottom border-secondary">Software Version: <?php echo esc_html(MKSR_VERSION); ?></div>
+<div class="side-meta px-3 pb-3 border-bottom border-secondary">App Version: <?php echo esc_html(MKSR_VERSION); ?></div>
 <?php foreach (MKSR_VIEWS as $k => [$title, $icon, $only]) if (!$only || $admin) echo '<a class="' . ($k === $v ? 'on' : '') . '" href="' . esc_url(mksr_url($k)) . '"><i class="bi bi-' . $icon . '"></i>' . esc_html($title) . '</a>'; ?>
 <div class="side-meta px-3 py-3 mt-auto">Developed By: <?php echo esc_html(MKSR_DEVELOPER); ?></div></nav><?php } ?>
 <div class="main"><div class="top d-flex flex-wrap justify-content-between align-items-center mb-3"><h1 class="h4 m-0"><?php echo esc_html(MKSR_VIEWS[$v][0]); ?></h1>
